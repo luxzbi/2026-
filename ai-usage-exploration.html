@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>기업은 AI를 어디에 쓸까?</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19334b;
+      --muted: #4e6579;
+      --line: #dce6ed;
+      --wash: #f2f6f9;
+      --accent: #08776c;
+      --accent-wash: #edf8f5;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+    main { width: min(1080px, calc(100% - 32px)); margin: auto; }
+    header { padding: clamp(40px, 8vw, 88px) 0 25px; border-bottom: 1px solid var(--line); }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1 { font-size: clamp(2.2rem, 6vw, 4.35rem); line-height: 1.13; letter-spacing: -.065em; }
+    h2 { font-size: clamp(1.4rem, 3.5vw, 1.9rem); line-height: 1.3; letter-spacing: -.045em; }
+    h3 { font-size: 1.08rem; }
+    p + p { margin-top: .45rem; }
+    .career, .axis-note, .label { color: var(--muted); font-size: .88rem; }
+    .career { margin-bottom: .55rem; }
+    .lead { margin-top: .75rem; }
+    .question { border-inline-start: 3px solid var(--accent); padding: .3rem 0 .3rem .85rem; margin-top: 1.25rem; }
+    section, footer { margin: 32px 0; }
+    .section-intro { margin: .5rem 0 1rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .card, .panel { padding: clamp(14px, 3vw, 23px); border: 1px solid var(--line); border-radius: 17px; }
+    .card { background: var(--wash); }
+    .value { display: block; margin: .2rem 0; font-size: clamp(1.45rem, 4vw, 2rem); font-weight: 800; line-height: 1.35; letter-spacing: -.045em; }
+    .highlight { color: var(--accent); }
+    .panel + .panel { margin-top: 14px; }
+    .panel h3 { margin-bottom: .35rem; }
+    svg { display: block; width: 100%; height: auto; color: var(--ink); overflow: visible; }
+    svg text { fill: currentColor; font-family: inherit; }
+    .axis { stroke: var(--muted); }
+    .gridline { stroke: var(--line); }
+    .bar, .dot { fill: var(--accent); }
+    .bar.alternate { fill: var(--ink); }
+    .hit { fill: transparent; cursor: pointer; touch-action: manipulation; }
+    .hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1.5; }
+    .reading { min-height: 3.3em; margin-top: .4rem; padding: .45rem .65rem; border-radius: 8px; background: var(--accent-wash); font-size: .88rem; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: .9rem 0; }
+    label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 700; }
+    select, input { width: 100%; min-width: 0; font: inherit; accent-color: var(--accent); }
+    select { min-height: 44px; padding: .45rem; color: var(--ink); background: #fff; border: 1px solid var(--muted); border-radius: 8px; }
+    [hidden] { display: none !important; }
+    details { margin-top: .75rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; margin-top: .4rem; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: .3rem .45rem; text-align: left; border-bottom: 1px solid var(--line); }
+    td:last-child, th:last-child { text-align: right; white-space: nowrap; }
+    footer { padding: 20px 0; border-top: 1px solid var(--line); }
+    footer h2 { margin-bottom: .55rem; }
+    @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } section, footer { margin: 24px 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="career">나의 진로 · 컴퓨터공학자</p>
+      <h1>기업은 AI를 어디에 쓸까?</h1>
+      <p class="lead">기업이 AI 기술과 서비스를 어떤 용도로 이용했는지 살펴봤다.</p>
+      <p class="question"><strong>탐구 질문</strong><br>AI의 발전에 따라 발생하는 AI 주요 수요 및 사용처, 활용방법 조사</p>
+    </header>
+
+    <section aria-labelledby="summary-title">
+      <h2 id="summary-title">핵심 수치</h2>
+      <p id="coverage" class="section-intro"></p>
+      <div id="top-cards" class="grid"></div>
+    </section>
+
+    <section aria-labelledby="charts-title">
+      <h2 id="charts-title">AI 이용 현황</h2>
+      <p class="section-intro">그래프에 마우스를 올리거나 화면을 누르면 값을 볼 수 있다.</p>
+      <figure class="panel">
+        <h3>전체 이용 기업체의 AI 활용 유형</h3>
+        <p id="national-note" class="axis-note"></p>
+        <svg id="national" aria-label="전체 이용 기업체 중 유형별 비율"></svg>
+        <figcaption id="national-reading" class="reading" aria-live="polite"></figcaption>
+        <details><summary>기업체 수와 비율 표</summary><div id="national-table" class="table-wrap"></div></details>
+      </figure>
+      <figure class="panel">
+        <h3>지역별 이미지·영상 식별 활용</h3>
+        <p id="region-insight" class="section-intro"></p>
+        <p id="region-note" class="axis-note"></p>
+        <div class="controls">
+          <label>비교 단위<select id="region-unit"><option value="rate">활용 비율</option><option value="count">활용 기업체 수</option></select></label>
+        </div>
+        <svg id="regions" aria-label="지역별 이미지·영상 식별 활용 비교"></svg>
+        <figcaption id="regions-reading" class="reading" aria-live="polite"></figcaption>
+        <details><summary>지역별 데이터 표</summary><div id="regions-table" class="table-wrap"></div></details>
+      </figure>
+      <figure class="panel">
+        <h3>제조업과 정보통신업의 AI 활용 비교</h3>
+        <p id="industry-insight" class="section-intro"></p>
+        <p class="axis-note">가로축 · 업종 내 AI 이용 기업체 중 해당 유형의 비율(%) · 세로축 · 이용 유형과 업종</p>
+        <p class="axis-note">청록색 · 제조업 / 남색 · 정보통신업</p>
+        <svg id="industry-chart" aria-label="제조업과 정보통신업의 AI 활용 유형별 비율"></svg>
+        <figcaption id="industry-chart-reading" class="reading" aria-live="polite"></figcaption>
+        <details><summary>업종별 데이터 표</summary><div id="industry-table" class="table-wrap"></div></details>
+      </figure>
+      <figure class="panel">
+        <h3>지역·업종·규모·조직형태 더 살펴보기</h3>
+        <p id="groups-note" class="axis-note"></p>
+        <div class="controls">
+          <label>비교 기준<select id="group"></select></label>
+          <label id="industry-label" hidden>업종<select id="industry"></select></label>
+          <label>비교할 수치<select id="metric"></select></label>
+        </div>
+        <svg id="groups" aria-label="선택한 기준의 기업체 비교"></svg>
+        <figcaption id="groups-reading" class="reading" aria-live="polite"></figcaption>
+        <details><summary>선택한 비교의 데이터 표</summary><div id="groups-table" class="table-wrap"></div></details>
+      </figure>
+    </section>
+
+    <section class="panel" aria-labelledby="explore-title">
+      <h2 id="explore-title">연도와 활용 유형 선택</h2>
+      <p id="slider-note" class="section-intro"></p>
+      <div class="controls">
+        <label>연도 <output id="selected-year" for="year"></output><input id="year" type="range" aria-describedby="slider-note"></label>
+        <label>활용 유형<select id="trend-type"></select></label>
+      </div>
+      <div id="year-cards" class="grid" aria-live="polite"></div>
+      <figure>
+        <h3>연도별 이용 유형 비율</h3>
+        <p id="trend-note" class="axis-note"></p>
+        <svg id="trend" aria-label="연도별 선택 유형 비율"></svg>
+        <figcaption id="trend-reading" class="reading" aria-live="polite"></figcaption>
+      </figure>
+      <details>
+        <summary>시계열 지표와 자료 범위</summary>
+        <div id="key-cards" class="grid"></div>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="insight-title">
+      <h2 id="insight-title">알게 된 점과 나의 계획</h2>
+      <p id="insight" class="section-intro"></p>
+      <h3>나의 계획</h3>
+      <p>(작성 필요)</p>
+    </section>
+
+    <footer>
+      <h2>데이터 출처와 한계</h2>
+      <p>출처 · KOSIS 국가통계포털, 「인공지능(AI) 기술 및 서비스 이용 유형」, 첨부 CSV.</p>
+      <p id="limits"></p>
+      <p>유형별 비율의 분모는 해당 집단의 AI 이용 기업체 수다. 유형별 비율을 합하면 전체 이용 기업체의 비율을 넘을 수 있다.</p>
+      <p>전체 기업체 수와 과거 수치가 없어 전체 기업의 AI 이용률과 증가 추세를 확인할 수 없다. 이용 기업체 수만으로 미래 수요나 이용 이유를 알 수 없다.</p>
+    </footer>
+  </main>
+  <noscript>그래프와 수치를 보려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+  <script>
+    const data = [
+      ["특성별(1)","특성별(2)","특성별(3)","2024","2024","2024","2024","2024","2024","2024","2024","2024","2024"],
+      ["특성별(1)","특성별(2)","특성별(3)","인공지능(AI) 기술 및 서비스 이용 기업체","문서작성 및 정보 수집","업무자동화 지원","의사 결정 지원","음성 언어를 기계가 읽을 수 있는 형식으로 변환하는 기술","영상 문자 또는 음성 언어를 생성 요약 편집하는 AI기술","이미지 또는 영상을 기반으로 사물이나 사람을 식별하는 기술","데이터 분석을 위한 머신러닝","문자 언어 분석을 수행하는 AI 기술","주변 환경 관찰에 기반한 자율적 판단을 통해 기계의 물리적 이동을 가능하게 하는 AI 기술"],
+      ["전체","소계","소계","69643","33242","16854","34521","4704","6672","48348","5919","3006","1863"],
+      ["지역별","서울","소계","19131","12041","4178","9168","1827","2493","12482","1875","1485","314"],
+      ["지역별","부산","소계","3136","1412","510","1392","227","543","2048","149","61","9"],
+      ["지역별","대구","소계","2004","694","706","1034","90","195","1407","75","66","3"],
+      ["지역별","인천","소계","2700","1337","676","1325","225","227","2251","274","368","83"],
+      ["지역별","광주","소계","3064","1655","805","1042","330","193","2179","535","59","500"],
+      ["지역별","대전","소계","1084","630","205","523","106","85","603","97","12","52"],
+      ["지역별","울산","소계","991","389","267","531","9","100","670","103","46","0"],
+      ["지역별","세종","소계","180","2","22","172","39","0","122","0","2","39"],
+      ["지역별","경기","소계","18324","6495","5214","10743","751","1023","13034","992","598","184"],
+      ["지역별","강원","소계","789","374","222","476","18","66","545","49","2","7"],
+      ["지역별","충북","소계","1418","468","248","831","6","45","893","77","37","14"],
+      ["지역별","충남","소계","2166","800","539","1142","102","80","1573","65","32","3"],
+      ["지역별","전북","소계","3274","1943","933","1033","315","388","2480","627","77","209"],
+      ["지역별","전남","소계","3960","2187","806","1302","457","375","2669","831","71","404"],
+      ["지역별","경북","소계","2823","846","593","1574","64","378","2015","118","3","0"],
+      ["지역별","경남","소계","4221","1888","723","2061","116","446","3104","13","82","41"],
+      ["지역별","제주","소계","378","80","208","172","23","32","272","38","4","1"],
+      ["업종x규모별","농림수산업(광업 포함)","소계","484","226","90","237","18","66","264","18","9","16"],
+      ["업종x규모별","농림수산업(광업 포함)","10~49명","435","202","77","216","15","57","232","14","7","14"],
+      ["업종x규모별","농림수산업(광업 포함)","50~249명","45","23","12","19","3","9","31","4","2","1"],
+      ["업종x규모별","농림수산업(광업 포함)","250명 이상","4","2","1","2","0","0","1","0","0","1"],
+      ["업종x규모별","제조업","소계","23761","10747","6876","11861","1536","2203","17623","2617","1068","1226"],
+      ["업종x규모별","제조업","10~49명","18791","7694","5267","9521","1083","1423","14201","1772","282","892"],
+      ["업종x규모별","제조업","50~249명","4023","2518","1251","1901","331","571","2773","629","697","228"],
+      ["업종x규모별","제조업","250명 이상","947","535","358","439","123","209","649","217","89","106"],
+      ["업종x규모별","전기 등 공기조절 공급업/수도 등 원료 재생업","소계","660","248","177","282","30","71","562","59","41","24"],
+      ["업종x규모별","전기 등 공기조절 공급업/수도 등 원료 재생업","10~49명","465","144","113","207","16","48","402","15","32","15"],
+      ["업종x규모별","전기 등 공기조절 공급업/수도 등 원료 재생업","50~249명","164","88","54","58","7","15","135","36","7","7"],
+      ["업종x규모별","전기 등 공기조절 공급업/수도 등 원료 재생업","250명 이상","31","16","10","17","6","8","25","7","1","1"],
+      ["업종x규모별","건설업","소계","4840","2169","1076","2540","146","329","3424","264","38","54"],
+      ["업종x규모별","건설업","10~49명","3486","1358","829","1903","38","260","2544","153","0","38"],
+      ["업종x규모별","건설업","50~249명","1060","670","185","488","78","42","658","71","28","7"],
+      ["업종x규모별","건설업","250명 이상","294","141","62","149","31","27","222","39","10","9"],
+      ["업종x규모별","도매 및 소매업","소계","11751","5079","2636","6239","508","1131","8158","605","262","100"],
+      ["업종x규모별","도매 및 소매업","10~49명","10402","4502","2373","5481","442","960","7227","491","227","37"],
+      ["업종x규모별","도매 및 소매업","50~249명","1084","437","213","595","42","78","788","85","28","50"],
+      ["업종x규모별","도매 및 소매업","250명 이상","265","140","50","163","23","94","143","28","6","14"],
+      ["업종x규모별","운수 및 창고업","소계","1941","830","550","873","71","101","1198","40","34","5"],
+      ["업종x규모별","운수 및 창고업","10~49명","1333","577","390","544","52","51","809","26","26","0"],
+      ["업종x규모별","운수 및 창고업","50~249명","488","197","113","272","13","31","321","6","6","0"],
+      ["업종x규모별","운수 및 창고업","250명 이상","120","56","47","57","6","19","68","7","1","5"],
+      ["업종x규모별","숙박 및 음식점업","소계","3324","1220","633","1754","125","113","2100","130","244","97"],
+      ["업종x규모별","숙박 및 음식점업","10~49명","3063","1124","570","1605","115","76","1923","116","238","80"],
+      ["업종x규모별","숙박 및 음식점업","50~249명","177","66","44","103","0","18","124","4","0","4"],
+      ["업종x규모별","숙박 및 음식점업","250명 이상","83","31","18","46","11","19","52","10","6","13"],
+      ["업종x규모별","정보통신업","소계","6439","5259","1202","2676","900","1335","3908","1020","765","124"],
+      ["업종x규모별","정보통신업","10~49명","4552","3601","828","1813","678","923","2673","738","427","93"],
+      ["업종x규모별","정보통신업","50~249명","1611","1467","334","720","203","314","1076","197","295","13"],
+      ["업종x규모별","정보통신업","250명 이상","276","191","40","143","19","98","159","85","43","17"],
+      ["업종x규모별","금융 및 보험업","소계","963","636","192","534","109","188","585","146","179","10"],
+      ["업종x규모별","금융 및 보험업","10~49명","478","284","97","230","49","45","324","49","12","4"],
+      ["업종x규모별","금융 및 보험업","50~249명","320","273","50","208","36","72","165","32","165","0"],
+      ["업종x규모별","금융 및 보험업","250명 이상","165","79","45","95","24","72","95","65","1","5"],
+      ["업종x규모별","부동산업","소계","431","135","156","275","21","77","263","1","6","2"],
+      ["업종x규모별","부동산업","10~49명","273","98","136","156","20","0","175","0","0","0"],
+      ["업종x규모별","부동산업","50~249명","79","22","14","61","0","32","50","0","4","0"],
+      ["업종x규모별","부동산업","250명 이상","80","16","5","59","1","45","37","1","3","2"],
+      ["업종x규모별","전문 과학 및 기술서비스업","소계","4336","2892","564","1741","378","392","2266","379","198","107"],
+      ["업종x규모별","전문 과학 및 기술서비스업","10~49명","3634","2447","451","1495","315","313","1814","278","173","73"],
+      ["업종x규모별","전문 과학 및 기술서비스업","50~249명","573","386","73","180","53","66","367","80","20","27"],
+      ["업종x규모별","전문 과학 및 기술서비스업","250명 이상","129","58","39","66","9","14","85","21","5","7"],
+      ["업종x규모별","사업시설관리사업지원 및 임대서비스업","소계","2287","853","649","1166","132","224","1681","170","62","11"],
+      ["업종x규모별","사업시설관리사업지원 및 임대서비스업","10~49명","1314","411","418","656","90","89","982","92","30","0"],
+      ["업종x규모별","사업시설관리사업지원 및 임대서비스업","50~249명","470","223","111","235","6","52","307","19","7","0"],
+      ["업종x규모별","사업시설관리사업지원 및 임대서비스업","250명 이상","503","219","120","275","35","82","392","58","25","11"],
+      ["업종x규모별","교육 서비스업","소계","1030","717","170","515","102","58","646","117","20","2"],
+      ["업종x규모별","교육 서비스업","10~49명","907","647","150","453","91","36","565","91","20","0"],
+      ["업종x규모별","교육 서비스업","50~249명","95","55","17","47","6","11","65","11","0","0"],
+      ["업종x규모별","교육 서비스업","250명 이상","29","15","3","15","6","10","16","16","0","2"],
+      ["업종x규모별","보건업 및 사회복지서비스업","소계","5364","1431","1284","2920","546","202","4162","247","51","75"],
+      ["업종x규모별","보건업 및 사회복지서비스업","10~49명","4390","1073","1111","2475","457","136","3464","227","47","46"],
+      ["업종x규모별","보건업 및 사회복지서비스업","50~249명","887","319","155","405","78","43","638","9","0","25"],
+      ["업종x규모별","보건업 및 사회복지서비스업","250명 이상","87","38","18","40","11","24","60","11","4","4"],
+      ["업종x규모별","예술 스포츠 및 여가관련 서비스업","소계","574","240","189","301","49","60","439","43","27","7"],
+      ["업종x규모별","예술 스포츠 및 여가관련 서비스업","10~49명","444","201","141","221","34","36","344","35","20","0"],
+      ["업종x규모별","예술 스포츠 및 여가관련 서비스업","50~249명","118","37","44","69","12","18","85","7","7","7"],
+      ["업종x규모별","예술 스포츠 및 여가관련 서비스업","250명 이상","12","2","3","10","3","6","9","1","0","0"],
+      ["업종x규모별","수리 및 기타 개인 서비스업","소계","1458","559","410","608","33","120","1070","63","2","2"],
+      ["업종x규모별","수리 및 기타 개인 서비스업","10~49명","1385","526","394","570","28","108","1015","51","0","0"],
+      ["업종x규모별","수리 및 기타 개인 서비스업","50~249명","62","26","12","37","3","9","49","9","1","2"],
+      ["업종x규모별","수리 및 기타 개인 서비스업","250명 이상","12","6","4","2","2","3","6","3","1","0"],
+      ["조직형태별","개인사업체","소계","12469","4090","2873","6779","766","645","8595","567","472","199"],
+      ["조직형태별","회사법인","소계","57174","29152","13981","27742","3939","6026","39752","5352","2534","1664"]
+    ];
+
+    const [yearRow, columnRow, ...records] = data;
+    const years = [...new Set(yearRow.slice(3).map(Number))].sort((a, b) => a - b);
+    const latest = years.at(-1);
+    const national = records.find(row => row[0] === '전체');
+    const byId = id => document.getElementById(id);
+    const integer = new Intl.NumberFormat('ko-KR');
+    const decimal = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const percent = value => decimal.format(value) + '%';
+    const points = value => (value > 0 ? '+' : '') + decimal.format(value) + '%p';
+    const count = value => integer.format(value) + '개';
+    const shortNames = ['문서작성 및 정보 수집', '업무자동화 지원', '의사 결정 지원', '음성 언어 변환', '영상·문자·음성 생성 및 편집', '이미지·영상으로 대상 식별', '데이터 분석용 머신러닝', '문자 언어 분석', '기계의 자율 이동'];
+    const totals = new Map();
+    const types = new Map();
+
+    yearRow.slice(3).forEach((yearText, offset) => {
+      const column = offset + 3;
+      const year = Number(yearText);
+      const name = columnRow[column];
+      if (name === '인공지능(AI) 기술 및 서비스 이용 기업체') {
+        totals.set(year, column);
+        return;
+      }
+      if (!types.has(name)) types.set(name, { name, short: shortNames[types.size] ?? name, columns: new Map() });
+      types.get(name).columns.set(year, column);
+    });
+    const categories = [...types.values()];
+    const numberAt = (row, column) => column == null || row[column] === '' ? null : Number(row[column]);
+    const rate = (row, type, year) => {
+      const numerator = numberAt(row, type.columns.get(year));
+      const denominator = numberAt(row, totals.get(year));
+      return numerator == null || !denominator ? null : numerator * 100 / denominator;
+    };
+
+    function make(tag, content, className) {
+      const node = document.createElement(tag);
+      node.textContent = content;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function setCards(id, cards) {
+      const elements = cards.map(([label, value, note]) => {
+        const card = make('div', '', 'card');
+        card.append(make('p', label, 'label'), make('strong', value, 'value highlight'), make('p', note, 'axis-note'));
+        return card;
+      });
+      byId(id).replaceChildren(...elements);
+    }
+
+    function setOptions(id, entries) {
+      byId(id).replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
+    }
+
+    function drawTable(id, name, items) {
+      const table = make('table', '');
+      const heading = table.createTHead().insertRow();
+      for (const title of [name, '기업체 수', '비율']) {
+        const cell = make('th', title);
+        cell.scope = 'col';
+        heading.append(cell);
+      }
+      const body = table.createTBody();
+      for (const item of items) {
+        const row = body.insertRow();
+        const heading = make('th', item.full);
+        heading.scope = 'row';
+        row.append(heading);
+        row.insertCell().textContent = item.count == null ? '자료 없음' : count(item.count);
+        row.insertCell().textContent = item.rate == null ? '—' : percent(item.rate);
+      }
+      byId(id).replaceChildren(table);
+    }
+
+    function svgNode(parent, tag, attrs, content) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      if (content !== undefined) node.textContent = content;
+      parent.append(node);
+      return node;
+    }
+
+    function interactive(svg, attrs, reading, message) {
+      const hit = svgNode(svg, 'rect', { ...attrs, class: 'hit', tabindex: 0, role: 'button', 'aria-label': message });
+      const reveal = () => { reading.textContent = message; };
+      for (const event of ['pointerenter', 'focus', 'click']) hit.addEventListener(event, reveal);
+      hit.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          reveal();
+        }
+      });
+    }
+
+    function drawBars(id, items, asRate, pairSpacing = 0) {
+      const svg = byId(id);
+      const reading = byId(id + '-reading');
+      const width = Math.max(260, Math.floor(svg.getBoundingClientRect().width));
+      const left = 13;
+      const right = width - left;
+      const rowHeight = 51;
+      const height = items.length * rowHeight + Math.floor((items.length - 1) / 2) * pairSpacing + 59;
+      const peak = Math.max(1, ...items.map(item => item.count ?? 0));
+      const step = asRate ? 25 : 10 ** Math.ceil(Math.log10(peak / 4));
+      const max = asRate ? 100 : Math.ceil(peak / step) * step;
+      const x = value => left + (right - left) * value / max;
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      svg.replaceChildren();
+      reading.textContent = '항목을 선택하면 상세 수치가 여기에 표시된다.';
+      for (let tick = 0; tick <= max; tick += step) {
+        const position = x(tick);
+        const anchor = tick === 0 ? 'start' : tick === max ? 'end' : 'middle';
+        svgNode(svg, 'line', { x1: position, x2: position, y1: 27, y2: height - 54, class: tick === 0 ? 'axis' : 'gridline' });
+        svgNode(svg, 'text', { x: position, y: height - 36, 'text-anchor': anchor, 'font-size': 10 }, asRate ? tick + '%' : integer.format(tick));
+      }
+      items.forEach((item, index) => {
+        const value = asRate ? item.rate : item.count;
+        const y = index * rowHeight + Math.floor(index / 2) * pairSpacing;
+        const label = svgNode(svg, 'text', { x: left, y: y + 19, 'font-size': 12 }, item.label);
+        const valueLabel = value == null ? '자료 없음' : asRate ? percent(value) : count(value);
+        const available = right - left - 80;
+        const letters = [...item.label];
+        while (label.getComputedTextLength() > available && letters.length > 1) {
+          letters.pop();
+          label.textContent = letters.join('') + '…';
+        }
+        svgNode(svg, 'text', { x: right, y: y + 19, 'font-size': 12, 'text-anchor': 'end' }, valueLabel);
+        if (value != null) svgNode(svg, 'rect', { x: left, y: y + 27, width: x(value) - left, height: 12, rx: 4, class: item.alternate ? 'bar alternate' : 'bar' });
+        const message = item.full + ' · ' + (item.count == null ? '자료 없음' : count(item.count)) + (item.rate == null ? '' : ' · ' + percent(item.rate));
+        interactive(svg, { x: 0, y, width, height: rowHeight }, reading, message);
+      });
+      svgNode(svg, 'text', { x: width / 2, y: height - 12, 'text-anchor': 'middle', 'font-size': 12 }, asRate ? '활용 비율(%)' : '기업체 수(개)');
+    }
+
+    const trendInput = byId('trend-type');
+    const slider = byId('year');
+
+    function drawTrend(series, type) {
+      const svg = byId('trend');
+      const reading = byId('trend-reading');
+      const width = Math.max(260, Math.floor(svg.getBoundingClientRect().width));
+      const height = 192;
+      const left = 44;
+      const right = width - 22;
+      const top = 13;
+      const bottom = 140;
+      const y = value => bottom - (bottom - top) * value / 100;
+      const x = index => series.length === 1 ? (left + right) / 2 : left + (right - left) * index / (series.length - 1);
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      svg.replaceChildren();
+      reading.textContent = '점을 선택하면 해당 연도의 비율을 볼 수 있다.';
+      for (let tick = 0; tick <= 100; tick += 25) {
+        const pos = y(tick);
+        svgNode(svg, 'line', { x1: left, x2: right, y1: pos, y2: pos, class: tick === 0 ? 'axis' : 'gridline' });
+        svgNode(svg, 'text', { x: left - 5, y: pos + 4, 'font-size': 10, 'text-anchor': 'end' }, tick + '%');
+      }
+      series.forEach(({ year, value }, index) => {
+        const pos = x(index);
+        svgNode(svg, 'text', { x: pos, y: bottom + 17, 'font-size': 11, 'text-anchor': 'middle' }, year);
+        if (value == null) return;
+        const previous = series[index - 1];
+        if (previous?.value != null && previous.year === year - 1) {
+          svgNode(svg, 'line', { x1: x(index - 1), x2: pos, y1: y(previous.value), y2: y(value), stroke: 'var(--accent)', 'stroke-width': 2 });
+        }
+        svgNode(svg, 'circle', { cx: pos, cy: y(value), r: 6, class: 'dot' });
+        interactive(svg, { x: pos - 18, y: y(value) - 18, width: 36, height: 36, rx: 5 }, reading, year + '년 · ' + type.name + ' · ' + percent(value));
+      });
+      svgNode(svg, 'text', { x: (left + right) / 2, y: height - 11, 'font-size': 12, 'text-anchor': 'middle' }, '연도');
+    }
+
+    function updateTrend() {
+      const type = categories[Number(trendInput.value)];
+      const series = years.map(year => ({ year, value: rate(national, type, year) }));
+      const selected = series[Number(slider.value)];
+      const previous = series.find(entry => entry.year === selected.year - 1);
+      const base = series.find(entry => entry.year === latest - 10);
+      const current = series.at(-1).value;
+      const requested = series.find(entry => entry.year === 2025);
+      const gains = series.flatMap((entry, index) => {
+        const prior = series[index - 1];
+        if (prior?.value == null || entry.value == null || prior.year !== entry.year - 1 || entry.value <= prior.value) return [];
+        return [{ year: entry.year, gain: entry.value - prior.value }];
+      });
+      const best = Math.max(...gains.map(entry => entry.gain));
+      const bestYears = gains.filter(entry => entry.gain === best).map(entry => entry.year + '년').join(', ');
+      byId('selected-year').value = selected.year + '년';
+      slider.setAttribute('aria-valuetext', selected.year + '년');
+      byId('trend-note').textContent = '세로축 · 전체 AI 이용 기업체 중 ‘' + type.short + '’ 비율(%) · 가로축 · 연도';
+      setCards('key-cards', [
+        ['2025년 비율', requested?.value == null ? '자료 없음' : percent(requested.value), '선택한 활용 유형 기준'],
+        ['10년 동안 늘어난 폭', base?.value == null || current == null ? '자료 없음' : points(current - base.value), '최신 연도와 10년 전 비교'],
+        ['가장 크게 늘어난 해', bestYears || '자료 없음', bestYears ? points(best) : '전년 대비 증가를 확인할 자료가 필요함']
+      ]);
+      setCards('year-cards', [
+        ['선택 연도', selected.year + '년', 'CSV 수록 연도'],
+        ['선택한 유형 비율', selected.value == null ? '자료 없음' : percent(selected.value), type.short],
+        ['전년 대비 변화량', selected.value == null || previous?.value == null ? '자료 없음' : points(selected.value - previous.value), '단위 · %p']
+      ]);
+      drawTrend(series, type);
+    }
+
+    const itemFor = (row, type, label, full = label) => ({
+      label, full,
+      count: numberAt(row, type ? type.columns.get(latest) : totals.get(latest)),
+      rate: type ? rate(row, type, latest) : null
+    });
+    const nationalItems = categories.map(type => itemFor(national, type, type.short, type.name)).sort((a, b) => b.count - a.count);
+    const topTypes = nationalItems.slice(0, 3).map(item => types.get(item.full));
+    const imageType = topTypes[0];
+    const regionRows = records.filter(row => row[0] === '지역별' && row[2] === '소계');
+    const regionItems = regionRows.map(row => ({
+      ...itemFor(row, imageType, row[1]),
+      full: row[1] + ' (' + count(numberAt(row, totals.get(latest))) + ' AI 이용 기업체)'
+    }));
+    const leadRegionByCount = [...regionItems].sort((a, b) => b.count - a.count)[0];
+    const leadRegionByRate = [...regionItems].sort((a, b) => b.rate - a.rate)[0];
+    const industryNames = ['제조업', '정보통신업'];
+    const industryRows = industryNames.map(name => records.find(row => row[0] === '업종x규모별' && row[1] === name && row[2] === '소계'));
+    const comparisonItems = topTypes.flatMap(type => industryRows.map((row, index) => ({
+      ...itemFor(row, type, row[1] + ' · ' + type.short, row[1] + ' · ' + type.name),
+      alternate: index === 1
+    })));
+    const documentType = categories.find(type => type.name === '문서작성 및 정보 수집');
+    const [manufacturingRate, informationRate] = industryRows.map(row => rate(row, documentType, latest));
+    const regionUnit = byId('region-unit');
+
+    function updateRegions() {
+      const asRate = regionUnit.value === 'rate';
+      const items = [...regionItems].sort((a, b) => asRate ? b.rate - a.rate : b.count - a.count);
+      byId('region-note').textContent = asRate
+        ? '가로축 · 지역 내 AI 이용 기업체 중 이미지·영상 식별 활용 비율(%) · 세로축 · 지역'
+        : '가로축 · 이미지·영상 식별 활용 기업체 수(개) · 세로축 · 지역';
+      drawBars('regions', items, asRate);
+      drawTable('regions-table', '지역과 AI 이용 기업체 수', items);
+    }
+    const industries = [...new Set(records.filter(row => row[0] === '업종x규모별').map(row => row[1]))];
+    const groupInput = byId('group');
+    const industryInput = byId('industry');
+    const metricInput = byId('metric');
+
+    function updateGroups() {
+      const group = groupInput.value;
+      const type = categories[Number(metricInput.value)];
+      byId('industry-label').hidden = group !== '규모';
+      const rows = group === '규모'
+        ? records.filter(row => row[0] === '업종x규모별' && row[1] === industryInput.value && row[2] !== '소계')
+        : records.filter(row => row[0] === group && row[2] === '소계');
+      const items = rows.map(row => itemFor(row, type, row[group === '규모' ? 2 : 1]))
+        .sort((a, b) => type ? (b.rate ?? -1) - (a.rate ?? -1) : b.count - a.count);
+      byId('groups-note').textContent = type
+        ? '가로축 · 각 집단의 AI 이용 기업체 중 선택 유형 비율(%) · 세로축 · 비교 집단'
+        : '가로축 · AI 이용 기업체 수(개) · 세로축 · 비교 집단';
+      drawBars('groups', items, Boolean(type));
+      drawTable('groups-table', '비교 집단', items);
+    }
+
+    const yearText = years.map(year => year + '년').join(', ');
+    byId('coverage').textContent = '첨부 CSV의 수록 연도는 ' + yearText + '이다. 연도 사이의 변화는 계산할 수 없다.';
+    byId('slider-note').textContent = '수록 연도는 ' + yearText + '이다. 활용 유형을 바꾸면 카드와 연도별 그래프가 함께 바뀐다.';
+    byId('national-note').textContent = '가로축 · 전체 AI 이용 기업체 중 해당 유형 비율(%) · 세로축 · 이용 유형';
+    setCards('top-cards', nationalItems.slice(0, 3).map(item => [item.label, percent(item.rate), count(item.count)]));
+    byId('region-insight').textContent = '활용 기업체 수는 ' + leadRegionByCount.label + '가 ' + count(leadRegionByCount.count) + '로 가장 많았다. 지역 내 활용 비율은 ' + leadRegionByRate.label + '이 ' + percent(leadRegionByRate.rate) + '로 가장 높았다.';
+    byId('industry-insight').textContent = '문서작성 및 정보 수집 활용 비율은 제조업 ' + percent(manufacturingRate) + ', 정보통신업 ' + percent(informationRate) + '였다. 원수치로 계산한 비율 차이(정보통신업 − 제조업)는 ' + points(informationRate - manufacturingRate) + '다. AI 이용 기업체는 ' + industryRows.map(row => row[1] + ' ' + count(numberAt(row, totals.get(latest)))).join(', ') + '였다.';
+    byId('limits').textContent = '수록 연도 · ' + yearText + '. 유형별 비율은 유형별 이용 기업체 수를 AI 이용 기업체 수로 나누어 계산했다.';
+    byId('insight').textContent = latest + '년 AI 이용 기업체 ' + count(numberAt(national, totals.get(latest))) + ' 중 ‘' + nationalItems[0].full + '’이 ' + count(nationalItems[0].count) + '(' + percent(nationalItems[0].rate) + ')로 가장 많았다. 그다음은 ‘' + nationalItems[1].full + '’(' + percent(nationalItems[1].rate) + ')이었다.';
+    const typeOptions = categories.map((type, index) => [index, type.short]);
+    setOptions('trend-type', typeOptions);
+    trendInput.value = categories.findIndex(type => type.name === nationalItems[0].full);
+    setOptions('group', [['지역별', '지역별'], ['업종x규모별', '업종별 소계'], ['규모', '업종 내 규모별'], ['조직형태별', '조직형태별']]);
+    setOptions('industry', industries.map(name => [name, name]));
+    setOptions('metric', [['all', 'AI 이용 기업체 수'], ...typeOptions]);
+    slider.min = 0;
+    slider.max = years.length - 1;
+    slider.value = slider.max;
+    slider.disabled = years.length === 1;
+    slider.addEventListener('input', updateTrend);
+    trendInput.addEventListener('change', updateTrend);
+    regionUnit.addEventListener('change', updateRegions);
+    for (const control of [groupInput, metricInput, industryInput]) control.addEventListener('change', updateGroups);
+    drawTable('national-table', '이용 유형', nationalItems);
+    drawTable('industry-table', '업종과 이용 유형', comparisonItems);
+    function renderCharts() {
+      updateTrend();
+      drawBars('national', nationalItems, true);
+      updateRegions();
+      drawBars('industry-chart', comparisonItems, true, 13);
+      updateGroups();
+    }
+    renderCharts();
+    let viewportWidth = document.documentElement.clientWidth;
+    window.addEventListener('resize', () => {
+      const width = document.documentElement.clientWidth;
+      if (width === viewportWidth) return;
+      viewportWidth = width;
+      renderCharts();
+    });
+  </script>
+</body>
+</html>
